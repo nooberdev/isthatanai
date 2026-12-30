@@ -69,7 +69,7 @@
 			"});"
 		].join("\n"),
 		calibrate: [
-			"// `session` comes from this tab's recorder, in memory.",
+			"// `session` is a session you captured, held in memory.",
 			"const result = detector.recalibrateFromSession(session);",
 			"console.log(result.applied, result.samples, result.adjustments);",
 			"",
@@ -507,7 +507,7 @@
 					intervals centred around 189 ms, holds around 94 ms and natural pauses of one to eight
 					seconds. That session scores 0.038 with the same scorer the browser uses.
 				</p>
-				<p>You can refine guardrail tolerances from a session recorded in this tab:</p>
+				<p>You can refine guardrail tolerances from a session you captured locally:</p>
 				{@render codeBlock("calibrate", CODE.calibrate, "TypeScript")}
 				<ul class="plain-list">
 					<li>Adjustments are robust-median based and limited to ±20%.</li>

@@ -4,9 +4,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const iifePath = resolve(root, "packages/is-that-an-ai/dist/index.iife.js");
-const esmPath = resolve(root, "packages/is-that-an-ai/dist/index.js");
-const dtsPath = resolve(root, "packages/is-that-an-ai/dist/index.d.ts");
+const iifePath = resolve(root, "packages/typescript/dist/index.iife.js");
+const esmPath = resolve(root, "packages/typescript/dist/index.js");
+const dtsPath = resolve(root, "packages/typescript/dist/index.d.ts");
 
 for (const p of [iifePath, esmPath, dtsPath]) {
   if (!existsSync(p)) throw new Error(`Falta ${p} — ejecuta primero bun run build`);

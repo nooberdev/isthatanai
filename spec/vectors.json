@@ -1,0 +1,279 @@
+{
+  "spec": "is-that-an-ai native v1",
+  "tolerance": 1e-9,
+  "profiles": [
+    {
+      "name": "human",
+      "state": "human",
+      "score": 0.05024937404049376,
+      "confidence": 1.0,
+      "spanMs": 11120.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "bot",
+      "state": "ai",
+      "score": 0.5820143052143052,
+      "confidence": 1.0,
+      "spanMs": 6900.0,
+      "signature": "os-computer-use",
+      "signatureRisk": 0.5546975546975547,
+      "signatures": [
+        {
+          "id": "os-computer-use",
+          "risk": 0.5546975546975547,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "skydive",
+      "state": "ai",
+      "score": 0.8787878787878789,
+      "confidence": 0.7766666666666667,
+      "spanMs": 2630.0,
+      "signature": "openai-skydive",
+      "signatureRisk": 1.0,
+      "signatures": [
+        {
+          "id": "openai-skydive",
+          "risk": 1.0,
+          "confidence": 0.7
+        },
+        {
+          "id": "os-computer-use",
+          "risk": 1.0,
+          "confidence": 0.7
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "hostile",
+      "state": "measuring",
+      "score": 0.0,
+      "confidence": 0.0,
+      "spanMs": 0.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 11
+    },
+    {
+      "name": "insufficient",
+      "state": "measuring",
+      "score": 0.0,
+      "confidence": 0.0,
+      "spanMs": 0.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "touchHuman",
+      "state": "human",
+      "score": 0.05024937404049376,
+      "confidence": 1.0,
+      "spanMs": 11120.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "touchBot",
+      "state": "ai",
+      "score": 0.8615888615888615,
+      "confidence": 1.0,
+      "spanMs": 3839.0,
+      "signature": "openai-skydive",
+      "signatureRisk": 0.9810810810810812,
+      "signatures": [
+        {
+          "id": "openai-skydive",
+          "risk": 0.9810810810810812,
+          "confidence": 1.0
+        },
+        {
+          "id": "os-computer-use",
+          "risk": 0.9716216216216216,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "cliAgent",
+      "state": "ai",
+      "score": 0.5357142857142857,
+      "confidence": 0.6666666666666666,
+      "spanMs": 1950.0,
+      "signature": "llm-text-agent",
+      "signatureRisk": 0.75,
+      "signatures": [
+        {
+          "id": "llm-text-agent",
+          "risk": 0.75,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "gamepadBot",
+      "state": "ai",
+      "score": 0.7142857142857143,
+      "confidence": 0.8333333333333334,
+      "spanMs": 4353.0,
+      "signature": "headless-input-agent",
+      "signatureRisk": 1.0,
+      "signatures": [
+        {
+          "id": "headless-input-agent",
+          "risk": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "sensorHuman",
+      "state": "human",
+      "score": 0.04677347183584429,
+      "confidence": 0.9,
+      "spanMs": 8061.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "fastHumanKeys",
+      "state": "human",
+      "score": 0.17768425567191762,
+      "confidence": 1.0,
+      "spanMs": 6443.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "proGamerButtons",
+      "state": "human",
+      "score": 0.10836247192900547,
+      "confidence": 0.7666666666666667,
+      "spanMs": 6367.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "slowSwitchHuman",
+      "state": "human",
+      "score": 0.0,
+      "confidence": 0.64,
+      "spanMs": 12600.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "pollBotExtreme",
+      "state": "ai",
+      "score": 0.7142857142857143,
+      "confidence": 1.0,
+      "spanMs": 2624.0,
+      "signature": "headless-input-agent",
+      "signatureRisk": 1.0,
+      "signatures": [
+        {
+          "id": "headless-input-agent",
+          "risk": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "challengeHuman",
+      "state": "human",
+      "score": 0.08202031293442746,
+      "confidence": 0.9666666666666667,
+      "spanMs": 12885.0,
+      "signature": "challenge-evader",
+      "signatureRisk": 0.16398488145851667,
+      "signatures": [
+        {
+          "id": "challenge-evader",
+          "risk": 0.16398488145851667,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "challengeIgnored",
+      "state": "human",
+      "score": 0.21578947368421053,
+      "confidence": 0.7,
+      "spanMs": 12600.0,
+      "signature": "challenge-evader",
+      "signatureRisk": 0.5,
+      "signatures": [
+        {
+          "id": "challenge-evader",
+          "risk": 0.5,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "replayAttack",
+      "state": "measuring",
+      "score": 0.5666910153396639,
+      "confidence": 1.0,
+      "spanMs": 24740.0,
+      "signature": "replay-attack",
+      "signatureRisk": 1.0,
+      "signatures": [
+        {
+          "id": "replay-attack",
+          "risk": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "name": "maxExactKeys",
+      "state": "human",
+      "score": 0.05114177093410451,
+      "confidence": 1.0,
+      "spanMs": 7240.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    },
+    {
+      "name": "maxModeLong",
+      "state": "human",
+      "score": 0.0,
+      "confidence": 1.0,
+      "spanMs": 14999.0,
+      "signature": null,
+      "signatureRisk": 0.0,
+      "signatures": [],
+      "rejected": 0
+    }
+  ]
+}

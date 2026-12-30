@@ -4,9 +4,19 @@
 //
 // Sin red, sin storage, sin DOM al importar. Los datos son solo números.
 
-import { evaluateAll, type LabRow } from "../packages/is-that-an-ai/tests/lab-profiles";
+import {
+  AGENT_SIGNATURE_THRESHOLD,
+  agentSignatureDetectsAI,
+  agentSignatureRisk,
+  type ClickSample,
+  detectAgentSignatures,
+  type PointerSample,
+  SYNTHETIC_AI_THRESHOLD,
+} from "../packages/typescript/src/index";
+import { evaluateAll, LAB_PROFILES, type LabRow } from "../packages/typescript/tests/lab-profiles";
 
 const DATE = "2026-11-26";
+const DECISIVE_DATE = "2026-11-30";
 const fmt = (value: number | null): string => (value === null ? "—" : value.toFixed(4));
 const yesNo = (value: boolean): string => (value ? "sí" : "no");
 
@@ -51,6 +61,21 @@ function mainTable(rows: LabRow[]): string {
   );
 }
 
+function decisiveTable(rows: LabRow[]): string {
+  return markdownTable(
+    ["Perfil", "Score base", "Riesgo sintético", "Veredicto decisivo", "¿Detectado?", "Esperado"],
+    ["left", "right", "right", "left", "left", "left"],
+    rows.map((row) => [
+      row.id,
+      fmt(row.score),
+      fmt(row.syntheticRisk),
+      row.decisiveDetected ? "ai" : "human",
+      yesNo(row.decisiveDetected),
+      truthLabel(row),
+    ]),
+  );
+}
+
 function signalTable(rows: LabRow[]): string {
   return markdownTable(
     ["Perfil", "mouse", "click", "scroll", "keyboard"],
@@ -62,6 +87,99 @@ function signalTable(rows: LabRow[]): string {
       fmt(row.scrollScore),
       fmt(row.keyboardScore),
     ]),
+  );
+}
+
+/**
+ * [SIMULATED] Skydive: computer use del escritorio con eventos REALES
+ * (trusted). Misma construccion determinista que el test de firmas
+ * (cifras publicas: 300 clics/min, clic casi instantaneo). No es una
+ * traza real de Skydive.
+ */
+function skydiveProfile(clicks = 14): { points: PointerSample[]; clicks: ClickSample[] } {
+  const points: PointerSample[] = [];
+  const out: ClickSample[] = [];
+  let seq = 1;
+  for (let i = 0; i < clicks; i += 1) {
+    const t = i * 200 + (i % 3) * 4;
+    const x = 120 + (i % 5) * 180;
+    const y = 140 + (i % 4) * 160;
+    points.push({ seq: seq++, x: x + 300, y, t: t - 24, kind: 0, pointerType: 0, trusted: 1 });
+    points.push({ seq: seq++, x, y, t: t - 10, kind: 0, pointerType: 0, trusted: 1 });
+    out.push({ seq: seq++, x, y, t, kind: 0, button: 0, trusted: 1 });
+    out.push({ seq: seq++, x, y, t: t + 2, kind: 1, button: 0, trusted: 1 });
+  }
+  return { points, clicks: out };
+}
+
+/**
+ * [SIMULATED] Humano rapido: clics frecuentes pero con trayecto continuo,
+ * hover y clic de duracion normal. No debe activar la firma de Skydive.
+ */
+function fastHumanProfile(clicks = 14): { points: PointerSample[]; clicks: ClickSample[] } {
+  const points: PointerSample[] = [];
+  const out: ClickSample[] = [];
+  let seq = 1;
+  let t = 0;
+  for (let i = 0; i < clicks; i += 1) {
+    const x = 100 + (i % 5) * 150;
+    const y = 120 + (i % 4) * 140;
+    const interval = 180 + ((i * 37) % 80);
+    for (let step = 0; step < 25; step += 1) {
+      const remaining = 400 * (1 - step / 24) ** 3;
+      points.push({
+        seq: seq++,
+        x: x + remaining,
+        y,
+        t: t - 260 + step * 10,
+        kind: 0,
+        pointerType: 0,
+        trusted: 1,
+      });
+    }
+    out.push({ seq: seq++, x, y, t, kind: 0, button: 0, trusted: 1 });
+    out.push({ seq: seq++, x, y, t: t + 70, kind: 1, button: 0, trusted: 1 });
+    t += interval;
+  }
+  return { points, clicks: out };
+}
+
+function agentSignatureTable(): string {
+  const skydiveTop = detectAgentSignatures(skydiveProfile())[0];
+  const fastRisk = agentSignatureRisk(fastHumanProfile());
+  const humanRisks = LAB_PROFILES.filter((profile) => profile.truth === "human").map((profile) =>
+    agentSignatureRisk({
+      points: profile.mouse,
+      clicks: profile.clicks,
+      scrolls: profile.scrolls,
+      keys: profile.keys,
+      inputs: profile.inputs,
+    }),
+  );
+  const maxHumanRisk = Math.max(0, ...humanRisks);
+  return markdownTable(
+    ["Perfil simulado", "Firma esperada", "Riesgo", `¿Decisiva (≥ ${AGENT_SIGNATURE_THRESHOLD})?`],
+    ["left", "left", "right", "left"],
+    [
+      [
+        "[SIMULATED] Skydive (trusted, ~5 clic/s)",
+        skydiveTop?.id ?? "ninguna",
+        fmt(skydiveTop?.risk ?? 0),
+        yesNo(agentSignatureDetectsAI(skydiveTop?.risk ?? 0)),
+      ],
+      [
+        "[SIMULATED] humano rápido con trayecto",
+        "ninguna",
+        fmt(fastRisk),
+        yesNo(agentSignatureDetectsAI(fastRisk)),
+      ],
+      [
+        `${humanRisks.length} perfiles humanos del laboratorio`,
+        "ninguna",
+        fmt(maxHumanRisk),
+        yesNo(agentSignatureDetectsAI(maxHumanRisk)),
+      ],
+    ],
   );
 }
 
@@ -81,8 +199,8 @@ function buildReport(rows: LabRow[]): string {
 > esta tabla mide **qué detecta hoy la librería**, no cuánto dura en la vida real.
 
 - Fecha: ${DATE}
-- Comandos: \`bun test packages/is-that-an-ai/tests/lab-report.test.ts\` y \`bun tools/lab-report.ts\`
-- Código: \`packages/is-that-an-ai/tests/lab-profiles.ts\` (perfiles) y
+- Comandos: \`bun test packages/typescript/tests/lab-report.test.ts\` y \`bun tools/lab-report.ts\`
+- Código: \`packages/typescript/tests/lab-profiles.ts\` (perfiles) y
   \`tests/lab-report.test.ts\` (mismas bandas, verificadas).
 
 ## Resultados medidos
@@ -92,6 +210,36 @@ ${mainTable(rows)}
 \`¿Detectado?\` = el veredicto fue **agente** (score ≥ 0.55). \`Esperado\` es la
 etiqueta de origen del perfil, no un deseo: cuando \`Esperado = agente\` y
 \`¿Detectado? = no\`, hay un **falso negativo** y se dice aquí.
+
+### Modo decisivo (opt-in, medido el ${DECISIVE_DATE})
+
+\`decisiveSyntheticDetection: true\` permite que la evidencia sintética decisiva
+cambie el veredicto aunque el score calibrado sea bajo. El umbral es
+${SYNTHETIC_AI_THRESHOLD}; el **score por defecto no se toca**, solo se emite un
+veredicto alternativo para quien acepta esa recalibración. Las mismas muestras
+alimentan ambas tablas.
+
+${decisiveTable(rows)}
+
+### Firmas de agente (catálogo, sin tocar el score)
+
+Además del score, la sesión se compara con un catálogo numérico de familias de
+agentes: computer use de OpenAI (**Skydive**), computer use genérico del sistema
+operativo, automatización CDP (Playwright/Puppeteer/Selenium), navegadores en la
+nube y agentes de texto. Cada firma exige varias señales fuertes independientes
+(warp del cursor, cadencia de ráfaga, hover casi nulo, clic seco, holds nulos,
+eventos no confiables, pegado dominante, ritmo de fórmula); una sola señal no
+decide.
+
+${agentSignatureTable()}
+
+Los perfiles Skydive/humano rápido se construyen en este generador con la misma
+construcción determinista que \`packages/typescript/tests/agent-signatures.test.ts\`; no se añaden a
+\`LAB_PROFILES\` para no alterar la tabla calibrada de ocho perfiles. Son
+**simulaciones deterministas** construidas con cifras públicas (300 clics/min de
+Skydive en modo Fastest, clic casi instantáneo), no trazas reales. En la ruta por
+defecto las firmas solo se exponen con \`getAgentSignatures()\`; el veredicto
+decisivo sigue requiriendo \`decisiveSyntheticDetection: true\`.
 
 ### Desglose por señal (score 0 = humano, 1 = agente; «—» = sin evidencia)
 
@@ -121,20 +269,28 @@ ${signalTable(rows)}
 4. **Repetibilidad.** Los mismos perfiles alimentan el test y este script a
    través de \`evaluateProfile()\`; las cifras de arriba son las que imprimen
    ambos, no valores reescritos a mano.
+5. **Modo decisivo.** La segunda tabla usa \`syntheticPatternRisk()\` sobre las
+   mismas muestras numéricas: ciclos de clic/scroll/teclado y comparación de las
+   dos mitades del teclado cuando la grabación se repite. No hay red ni storage.
 
 ## Honestidad: lo que NO se detecta
 
-- **Agente humanizado (${undetectedAgents.length} filas): NO detectado.** Añadir
-  jitter y pausas de ciclo corto rompe \`exactRhythm\` e
-  \`intervalRegularity\`; las filas \`humanized-agent-*\` quedan en banda
-  \`human\` con scores ${undetectedAgents.map((row) => fmt(row.score)).join(" y ")}.
-  Se contabiliza como falso negativo en la columna \`Esperado\`. Un agente con
-  acceso al código puede disfrazarse mejor todavía.
-- **Replay idéntico: NO marcado como replay.** La sesión humana real repetida
+- **Agente humanizado: detectado SOLO en modo decisivo.** En la ruta por
+  defecto siguen siendo falsos negativos (${undetectedAgents.map((row) => fmt(row.score)).join(" y ")}):
+  el jitter de ciclo corto rompe \`exactRhythm\` e \`intervalRegularity\`.
+  Con \`decisiveSyntheticDetection: true\` el riesgo sintético es
+  ${rows
+    .filter((row) => row.id.startsWith("humanized-agent"))
+    .map((row) => fmt(row.syntheticRisk))
+    .join(" y ")}
+  y el veredicto pasa a \`ai\`. Un agente con acceso al código puede disfrazarse
+  mejor todavía.
+- **Replay idéntico: marcado en modo decisivo.** La sesión humana real repetida
   dos veces (\`${replay?.id ?? "human-keyboard-replay"}\`, score
-  ${fmt(replay?.score ?? null)}) se clasifica como humana: la librería actual
-  no compara entre sesiones. Es una limitación conocida (Etapa 10), no un
-  resultado positivo.
+  ${fmt(replay?.score ?? null)}, riesgo ${fmt(replay?.syntheticRisk ?? null)})
+  queda como humana en la ruta calibrada; el modo decisivo compara ambas
+  mitades en memoria y la marca como replay. Sigue sin detectarse una grabación
+  idéntica tras recargar la página: eso exigiría persistencia o servidor.
 - **Mouse del bot naive, insuficiente por sí solo:** ${fmt(naive?.mouseScore ?? null)}
   (banda de duda). La detección global del bot naive (${fmt(naive?.score ?? null)})
   viene de clics+scroll y roza AI_MIN: un cambio de jitter podría hacerla caer
@@ -142,6 +298,10 @@ ${signalTable(rows)}
 - **Bot naive de teclado:** ${fmt(naiveKeyboard?.score ?? null)} se detecta
   porque su cadencia es perfectamente regular. Eso es una traza sintética, no
   la medición de un agente real ejecutándose aquí.
+- **Firmas de agente: heurísticas, no atestación.** El perfil de Skydive es una
+  simulación con sus cifras públicas, no una captura del producto real. Un agente
+  que controle aplicaciones nativas fuera de la página no genera ningún evento
+  observables aquí; la firma solo describe lo que la página recibe.
 - **Muestra pequeña:** un solo sujeto humano real, y ratón/clic/scroll humano
   son simulaciones. No hay medición de falsos positivos sobre población, ni de
   dispositivos móviles/tablets, ni de accesibilidad.

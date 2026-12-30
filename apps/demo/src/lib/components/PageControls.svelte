@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { resolve } from "$app/paths";
-	import { tr } from "#lib/i18n";
+	import { LOCALES } from "is-that-an-ai";
+	import { i18n, languageName, tr, type LanguageChoice } from "#lib/i18n";
 
 	interface Props {
 		trailEnabled: boolean;
@@ -17,6 +18,17 @@
 
 	let dark = $state(false);
 	let open = $state(false);
+	// Selector de idioma (antes en Settings): solo en memoria, sin persistencia.
+	let selection = $state<LanguageChoice>(i18n.mode);
+
+	// El selector refleja siempre el idioma activo, también si cambia desde otro lado.
+	$effect(() => {
+		selection = i18n.mode;
+	});
+
+	function onLanguageChange(): void {
+		i18n.select(selection);
+	}
 	let rootEl: HTMLDivElement | null = null;
 	let settingsBtn: HTMLButtonElement | null = null;
 
@@ -130,6 +142,24 @@
 					<span class="toggle__knob" aria-hidden="true"></span>
 				</button>
 			</div>
+			<div class="popover__row popover__row--stacked">
+				<label class="popover__label" for="controls-language-select">
+					{tr("settings.language.label")}
+				</label>
+				<select
+					id="controls-language-select"
+					class="popover__select"
+					bind:value={selection}
+					onchange={onLanguageChange}
+					aria-label={tr("settings.language.label")}
+				>
+					<option value="auto">{tr("settings.language.auto")}</option>
+					{#each LOCALES as locale (locale)}
+						<option value={locale}>{languageName(locale)}</option>
+					{/each}
+				</select>
+				<p class="popover__hint">{tr("settings.language.hint")}</p>
+			</div>
 			<button type="button" class="popover__reset" onclick={reset}>{tr("controls.reset")}</button>
 		</div>
 	{/if}
@@ -192,6 +222,7 @@
 
 	.ctl:focus-visible,
 	.toggle:focus-visible,
+	.popover__select:focus-visible,
 	.popover__reset:focus-visible {
 		outline: 2px solid var(--foreground);
 		outline-offset: 2px;
@@ -276,6 +307,43 @@
 		background: var(--primary-foreground);
 	}
 
+	.popover__row--stacked {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.375rem;
+	}
+
+	.popover__label {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--foreground);
+	}
+
+	.popover__select {
+		box-sizing: border-box;
+		display: block;
+		width: 100%;
+		min-height: 2rem;
+		padding: 0.35rem 0.55rem;
+		border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+		border-radius: 9px;
+		background: color-mix(in srgb, var(--foreground) 4%, transparent);
+		color: var(--foreground);
+		font-family: inherit;
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.35;
+		cursor: pointer;
+	}
+
+	.popover__hint {
+		margin: 0;
+		font-size: 11px;
+		font-weight: 400;
+		line-height: 1.4;
+		color: color-mix(in srgb, var(--foreground) 62%, transparent);
+	}
+
 	.popover__reset {
 		width: 100%;
 		padding: 0.4rem 0.625rem;
@@ -299,6 +367,7 @@
 		.ctl,
 		.toggle,
 		.toggle__knob,
+		.popover__select,
 		.popover__reset {
 			transition: none;
 		}

@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "isthatanai"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Núcleo nativo de detección de agentes para is-that-an-ai (solo números, fail closed)."
+publish = false
+
+[lib]
+name = "isthatanai"
+path = "src/lib.rs"
+crate-type = ["rlib", "staticlib", "cdylib"]

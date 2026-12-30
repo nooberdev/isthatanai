@@ -1,35 +1,13 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import {
-		IsThatAnAI,
-		type ClickSample,
-		type InputSample,
-		type KeySample,
-		type PointerSample,
-		type ScrollSample
-	} from "is-that-an-ai";
+	import { IsThatAnAI } from "is-that-an-ai";
 	import CentralWord from "#lib/components/CentralWord.svelte";
 	import TrailCanvas from "#lib/components/TrailCanvas.svelte";
 	import CustomCursor from "#lib/components/CustomCursor.svelte";
 	import PageControls from "#lib/components/PageControls.svelte";
 	import ScrollLine from "#lib/components/ScrollLine.svelte";
-	import DevPanel from "#lib/components/DevPanel.svelte";
-	import ClickTest from "#lib/components/sections/ClickTest.svelte";
-	import TypingTest from "#lib/components/sections/TypingTest.svelte";
-	import ScrollTest from "#lib/components/sections/ScrollTest.svelte";
-	import DragTest from "#lib/components/sections/DragTest.svelte";
-	import TouchTest from "#lib/components/sections/TouchTest.svelte";
-	import AttentionTest from "#lib/components/sections/AttentionTest.svelte";
-	import Breakdown from "#lib/components/sections/Breakdown.svelte";
-	import Recorder from "#lib/components/sections/Recorder.svelte";
-	import PathViewer from "#lib/components/sections/PathViewer.svelte";
-	import BotSimulator from "#lib/components/sections/BotSimulator.svelte";
-	import AutoTest from "#lib/components/sections/AutoTest.svelte";
-	import Settings from "#lib/components/sections/Settings.svelte";
-	import type { SessionRecord } from "#lib/lab/session";
 	import type { VerdictState } from "#lib/motion/verdict.svelte";
 	import { getCursorPos, setCursorPos } from "#lib/motion/cursor";
-	import { setupSectionReveal } from "#lib/motion/reveal";
 	import { live } from "#lib/detector/live.svelte";
 	import { i18n, tr, type DemoTranslationKey } from "#lib/i18n";
 
@@ -46,7 +24,7 @@
 		ia: "reason.ai"
 	};
 
-	// Números de demostración para los estados forzados (?estado= o panel).
+	// Números de demostración para los estados forzados (?estado=).
 	const DEMO_SCORE: Record<VerdictState, string> = {
 		midiendo: "—",
 		humano: "0.08",
@@ -106,10 +84,6 @@
 	let prevCommitted = $state<VerdictState>("midiendo");
 	let willClip = $state(false);
 
-	// El hero conserva su propio eje con --hero-progress; la línea inferior es
-	// siempre completa y solo cambia de color con el veredicto.
-	let heroEl = $state<HTMLElement | null>(null);
-
 	// Instancia única, creada en onMount (nunca a nivel de módulo: SSR-safe).
 	let detector = $state<IsThatAnAI | null>(null);
 
@@ -118,30 +92,17 @@
 	let libVerdict = $derived(live.verdict);
 	let libState = $derived(stateFromLib(live.verdict.state));
 
-	// Overrides explícitos de la demo: ?estado=... gana siempre (capturas);
-	// los botones del panel son un override manual cuando no hay URL.
+	// Override cosmético para capturas: ?estado=... gana siempre.
 	let urlOverride = $state<VerdictState | null>(null);
-	let manualOverride = $state<VerdictState | null>(null);
 
 	// Preferencias de la demo, en memoria: las controla PageControls.
 	let trailEnabled = $state(true);
 	let cursorEnabled = $state(true);
 
-	// Sesión grabada/importada, compartida por el grabador y el visualizador.
-	let recordedSession = $state<SessionRecord | null>(null);
-	function setRecordedSession(next: SessionRecord | null): void {
-		recordedSession = next;
-	}
-
-	let effectiveState = $derived(urlOverride ?? manualOverride ?? libState);
-
-	function setManualOverride(s: VerdictState): void {
-		manualOverride = s;
-	}
+	let effectiveState = $derived(urlOverride ?? libState);
 
 	// Reinicio en caliente: la misma instancia se detiene y arranca; stop()
-	// devuelve la librería a "measuring". Los overrides siguen ganando porque
-	// effectiveState los consulta antes que libState.
+	// devuelve la librería a "measuring".
 	function resetSession(): void {
 		const d = detector;
 		if (d) {
@@ -151,31 +112,9 @@
 		live.pump();
 	}
 
-	// Getters incrementales por seq: los usa el grabador (DevPanel y Recorder),
-	// que necesita TODAS las muestras nuevas, no solo la ventana reciente.
-	function readRecentPoints(sinceSeq?: number): PointerSample[] {
-		return detector ? detector.getRecentPoints(sinceSeq) : [];
-	}
-
-	function readRecentClicks(sinceSeq?: number): ClickSample[] {
-		return detector ? detector.getRecentClicks(sinceSeq) : [];
-	}
-
-	function readRecentScrolls(sinceSeq?: number): ScrollSample[] {
-		return detector ? detector.getRecentScrolls(sinceSeq) : [];
-	}
-
-	function readRecentKeys(sinceSeq?: number): KeySample[] {
-		return detector ? detector.getRecentKeys(sinceSeq) : [];
-	}
-
-	function readRecentInputs(sinceSeq?: number): InputSample[] {
-		return detector ? detector.getRecentInputs(sinceSeq) : [];
-	}
-
 	// En interacción normal manda el número real; en estados forzados se mantienen
 	// los valores de demostración aprobados para las capturas.
-	let isForced = $derived(urlOverride !== null || manualOverride !== null);
+	let isForced = $derived(urlOverride !== null);
 	let scoreText = $derived(
 		isForced
 			? DEMO_SCORE[effectiveState]
@@ -192,7 +131,7 @@
 	);
 
 	// La duda llega con cada sondeo (4 Hz) y se aplica al MISMO veredicto:
-	// sube y baja sin cambiar state. En overrides (?estado= o panel) se fija en 0
+	// sube y baja sin cambiar state. En override (?estado=) se fija en 0
 	// para que las capturas muestren siempre HUMANO / AGENTE sin "?".
 	let doubt = $derived(isForced ? 0 : clamp01(libVerdict.doubt ?? 0));
 	let showQuestion = $derived(
@@ -241,17 +180,6 @@
 		// El idioma del sistema se resuelve aquí, nunca al importar el módulo.
 		i18n.init();
 		urlOverride = stateFromUrl();
-		setupSectionReveal();
-
-		// Progreso 0→1 del hero: el contenido se desvanece con la misma curva.
-		// Se publica como --hero-progress para la salida del hero, sin cambios.
-		const updateScroll = () => {
-			const heroHeight = heroEl?.offsetHeight ?? window.innerHeight;
-			const p = clamp01(window.scrollY / Math.max(heroHeight, 1));
-			document.documentElement.style.setProperty("--hero-progress", p.toFixed(4));
-		};
-		window.addEventListener("scroll", updateScroll, { passive: true });
-		updateScroll();
 
 		// Única instancia de la librería: se crea y arranca aquí, nunca en el módulo.
 		const instance = new IsThatAnAI({
@@ -275,7 +203,6 @@
 			offVerdict();
 			i18n.detach();
 			live.disconnect();
-			window.removeEventListener("scroll", updateScroll);
 			window.removeEventListener("pointermove", onRevealPointer);
 			instance.stop();
 			detector = null;
@@ -289,7 +216,7 @@
 
 <main class="page-root">
 	<div class="hero-snap-anchor" aria-hidden="true"></div>
-	<section class="hero" data-state={effectiveState} bind:this={heroEl}>
+	<section class="hero" data-state={effectiveState}>
 		<TrailCanvas {detector} score={libVerdict.score} enabled={trailEnabled} />
 		<div
 			class="verdict-layers"
@@ -315,30 +242,6 @@
 			</p>
 		</div>
 	</section>
-
-	<div class="sections-sheet">
-		<ClickTest />
-		<TypingTest />
-		<ScrollTest />
-		<DragTest />
-		<TouchTest />
-		<AttentionTest />
-		<Breakdown />
-		<Recorder
-			getRecentPoints={readRecentPoints}
-			getRecentClicks={readRecentClicks}
-			getRecentScrolls={readRecentScrolls}
-			getRecentKeys={readRecentKeys}
-			getRecentInputs={readRecentInputs}
-			{detector}
-			session={recordedSession}
-			onSession={setRecordedSession}
-		/>
-		<PathViewer session={recordedSession} />
-		<BotSimulator />
-		<AutoTest />
-		<Settings {detector} />
-	</div>
 </main>
 
 <PageControls bind:trailEnabled bind:cursorEnabled onReset={resetSession} />
@@ -346,16 +249,3 @@
 <ScrollLine color={lineColor} />
 
 <CustomCursor enabled={cursorEnabled} />
-
-{#if import.meta.env.DEV}
-	<DevPanel
-		currentState={effectiveState}
-		onSetState={setManualOverride}
-		getRecentPoints={readRecentPoints}
-		getRecentClicks={readRecentClicks}
-		getRecentScrolls={readRecentScrolls}
-		getRecentKeys={readRecentKeys}
-		getRecentInputs={readRecentInputs}
-		forced={urlOverride !== null || manualOverride !== null}
-	/>
-{/if}

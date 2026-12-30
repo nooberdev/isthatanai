@@ -1,56 +1,33 @@
-# sv
+# is that an ai? — demo
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Static SvelteKit demo for the `is-that-an-ai` library. The library is consumed
+as a workspace dependency (`"is-that-an-ai": "workspace:*"` in `package.json`);
+build it from the repo root (`bun run build`) before building this demo, since
+the package `exports` point at its `dist`.
 
-## Creating a project
+## Routes
 
-If you're seeing this, you've probably already done this step. Congrats!
+- `/` — hero home. A single detector instance is created in `onMount` (never
+  at module scope) and stopped on unmount. It shows the verdict word, score
+  and reason over the pointer trail and a custom cursor. The top-right
+  controls (`PageControls`) toggle the trail, the custom cursor and the theme,
+  reset the session, and select the language. `?estado=midiendo|humano|ia`
+  forces a cosmetic state for captures.
+- `/docs` — English documentation (install, API, signals, privacy), hardcoded
+  in `src/routes/docs/+page.svelte`.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## i18n
 
-To recreate this project with the same configuration:
+12 locales (auto-detected from the system, overridable in the `PageControls`
+language selector). Session-only: nothing is persisted to storage, cookies or
+the network.
 
-```sh
-# recreate this project
-bun x sv@1.7.1 create --template minimal --types ts --add tailwindcss="plugins:none" --package-manager bun --no-install apps/demo
-```
+## Commands
 
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
+Run from the repo root (after `bun install` at the root):
 
 ```sh
-npx sv add tailwindcss
+bun run --filter=demo dev        # Vite dev server
+bun run --filter=demo build      # static build (adapter-static)
+bun run --filter=demo typecheck  # svelte-kit sync + svelte-check
 ```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

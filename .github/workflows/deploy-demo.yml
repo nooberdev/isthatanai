@@ -22,10 +22,13 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.2
 
       - name: Install
         run: bun install --frozen-lockfile
+
+      - name: Check (typecheck + lint + tests)
+        run: bun run check
 
       - name: Build library
         run: bun run build
@@ -34,9 +37,6 @@ jobs:
         env:
           BASE_PATH: /isthatanai
         run: bun run --filter=demo build
-
-      - name: Create Pages directory indexes
-        run: bun run prepare:pages
 
       - uses: actions/configure-pages@v5
 

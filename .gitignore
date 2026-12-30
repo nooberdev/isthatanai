@@ -7,3 +7,28 @@ build/
 .env
 .env.*
 !.env.example
+
+# Packages: artefactos de build (nunca fuentes)
+packages/rust/target/
+packages/swift/.build/
+packages/cpp/build/
+packages/kotlin/build/
+packages/csharp/bin/
+packages/csharp/obj/
+packages/csharp/*.exe
+packages/csharp/*.dll
+packages/zig/bench/*.exe
+packages/zig/.zig-cache/
+packages/zig/zig-out/
+**/__pycache__/
+packages/**/*.pyc
+packages/**/*.exe
+packages/**/*.dll
+packages/**/*.lib
+packages/**/*.jar
+packages/**/*.pdb
+
+# Artefactos generados por el navegador / demo
+.playwright-mcp/
+.demo-frames/
+not-docs-demo-real.mp4

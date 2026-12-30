@@ -5,16 +5,14 @@
 ### A finished, privacy-first browser detector for human vs. agent behaviour
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111827.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-111827.svg)](./packages/is-that-an-ai/package.json)
-[![Tests](https://img.shields.io/badge/tests-851%20passing-0b7a4b.svg)](./REAL_WORLD_AUDIT.md)
-[![Checklist](https://img.shields.io/badge/checklist-205%2F205-0b7a4b.svg)](./CHECKLIST_STATUS.md)
+[![Version](https://img.shields.io/badge/version-0.1.0-111827.svg)](./packages/typescript/package.json)
+[![Tests](https://img.shields.io/badge/tests-867%20passing-0b7a4b.svg)](./LAB_REPORT.md)
 [![Languages](https://img.shields.io/badge/languages-12-111827.svg)](#internationalization)
 
 **Numeric signals only · No network · No storage · SSR-safe · 12 languages · v0.1.0**
 
 [Live demo](https://nooberdev.github.io/isthatanai/) ·
 [Documentation](https://nooberdev.github.io/isthatanai/docs/) ·
-[Real-world audit](./REAL_WORLD_AUDIT.md) ·
 [Lab report](./LAB_REPORT.md) ·
 [Threat model](./SECURITY.md)
 
@@ -77,7 +75,7 @@ complete API, twelve locales and a packaged v0.1.0 release.
 ## Highlights
 
 - **Six signal families** — mouse, click, scroll, keyboard, touch and attention —
-  with 205 discrete measures and behaviours covered by tests.
+  with discrete measures and behaviours covered by tests.
 - **Calibrated on a real human session.** The human keyboard baseline scores
   **0.038** against a `HUMAN_MAX` of `0.25`; the reference bot scores **0.786**.
 - **Fast first verdict.** With continuous pointer activity, a human verdict can
@@ -90,6 +88,12 @@ complete API, twelve locales and a packaged v0.1.0 release.
   detection, humanization detection, formula-rhythm detection, replay tracking,
   runtime integrity checks, liveness and deterministic weight jitter are all
   implemented in plain, public code.
+- **Known agent signatures.** `getAgentSignatures()` matches the numeric trace
+  against a catalogue of computer-use and browser agents: OpenAI Skydive,
+  generic OS-level computer use, CDP automation (Playwright/Puppeteer/Selenium),
+  cloud browsers and LLM text inserters. Evidence is additive; only
+  `decisiveSyntheticDetection: true` can turn a decisive signature into an
+  `ai` verdict.
 - **Twelve locales** with automatic system-language detection and English
   fallback: `en, es, fr, de, pt, it, nl, sv, pl, ja, ko, zh`.
 - **Small, predictable runtime.** No dependency on a framework, no polyfills, no
@@ -202,6 +206,7 @@ const detector = new IsThatAnAI({
   antiCheat: true,
   antiCheatWeightJitter: true,
   advancedMeasures: false,
+  decisiveSyntheticDetection: false,
   aggregatesOnly: false,
   debug: false,
   customEvent: false,
@@ -209,21 +214,22 @@ const detector = new IsThatAnAI({
 });
 ```
 
-| Option                  | Default               | Description                                                                                          |
-| ----------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `signals`               | all four core signals | Signals allowed to contribute. Re-filterable at runtime with `enableSignals()` / `disableSignals()`. |
-| `device`                | `"auto"`              | `"auto"`, `"desktop"`, `"touch"`, `"tv"` or a detailed device name. Drives TV D-pad handling.        |
-| `sensitivity`           | `"normal"`            | `"estricto"`, `"normal"` or `"relajado"`. Applies a threshold and confirmation preset.               |
-| `accessibility`         | `false`               | `true`, `false` or `"auto"`. Never treats a missing mouse as suspicious.                             |
-| `locale`                | `"auto"`              | One of the twelve locales, or system detection.                                                      |
-| `antiCheat`             | `true`                | Adds guardrail evidence without changing the calibrated numeric score.                               |
-| `antiCheatWeightJitter` | `true`                | Deterministic, non-secret per-session signal-weight jitter after 12 evaluations.                     |
-| `advancedMeasures`      | `false`               | Opt-in final measurement lane with a bounded `0.15` share.                                           |
-| `aggregatesOnly`        | `false`               | Exposes only counts and rounded timing aggregates. DNT can force this on.                            |
-| `debug`                 | `false`               | Emits concise `console.debug` lines from `evaluate()`.                                               |
-| `customEvent`           | `false`               | Dispatches `CustomEvent("isthatanai")` on `document` on state changes.                               |
-| `mouse.bufferSize`      | `2048`                | Ring-buffer capacity for pointer samples. Clamped to `1..100000`.                                    |
-| `mouse.maxAgeMs`        | `15000`               | Maximum sample age. Clamped to safe bounds.                                                          |
+| Option                       | Default               | Description                                                                                                                 |
+| ---------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `signals`                    | all four core signals | Signals allowed to contribute. Re-filterable at runtime with `enableSignals()` / `disableSignals()`.                        |
+| `device`                     | `"auto"`              | `"auto"`, `"desktop"`, `"touch"`, `"tv"` or a detailed device name. Drives TV D-pad handling.                               |
+| `sensitivity`                | `"normal"`            | `"estricto"`, `"normal"` or `"relajado"`. Applies a threshold and confirmation preset.                                      |
+| `accessibility`              | `false`               | `true`, `false` or `"auto"`. Never treats a missing mouse as suspicious.                                                    |
+| `locale`                     | `"auto"`              | One of the twelve locales, or system detection.                                                                             |
+| `antiCheat`                  | `true`                | Adds guardrail evidence without changing the calibrated numeric score.                                                      |
+| `antiCheatWeightJitter`      | `true`                | Deterministic, non-secret per-session signal-weight jitter after 12 evaluations.                                            |
+| `advancedMeasures`           | `false`               | Opt-in final measurement lane with a bounded `0.15` share.                                                                  |
+| `decisiveSyntheticDetection` | `false`               | Opt-in: synthetic cycles, in-memory replay or a decisive agent signature may force an `ai` verdict; score stays calibrated. |
+| `aggregatesOnly`             | `false`               | Exposes only counts and rounded timing aggregates. DNT can force this on.                                                   |
+| `debug`                      | `false`               | Emits concise `console.debug` lines from `evaluate()`.                                                                      |
+| `customEvent`                | `false`               | Dispatches `CustomEvent("isthatanai")` on `document` on state changes.                                                      |
+| `mouse.bufferSize`           | `2048`                | Ring-buffer capacity for pointer samples. Clamped to `1..100000`.                                                           |
+| `mouse.maxAgeMs`             | `15000`               | Maximum sample age. Clamped to safe bounds.                                                                                 |
 
 Configuration can be changed at runtime:
 
@@ -375,15 +381,22 @@ stream during evaluation.
 - **Humanization**: AR(1)-style autocorrelation, heavy-tail and CV analysis, plus
   cycle detection from 2 to 8 periods.
 - **Formula rhythm**: repeated exact intervals and low-jitter periodic patterns.
-- **Replay**: identical numeric trajectories repeated inside the same session.
+- **Replay**: identical numeric trajectories repeated inside the same session;
+  `decisiveSyntheticDetection` also marks a repeated recording held in memory.
+- **Agent signatures**: per-family, evidence-gated rules over warp cursor jumps,
+  burst cadence, instantaneous clicks, zero-hold keys, untrusted events,
+  paste-only filling and formula rhythm. They explain _which_ agent the numeric
+  trace resembles without touching the calibrated score.
 - **Surprise checks**: contradictory class verdicts between evidenced signals.
 - **Integrity**: API surface, frozen weights, sane thresholds and a usable clock.
 - **Liveness**: `getLiveness()` and `onLiveness()` let a host page notice if the
   detector stops beating. Liveness never changes a verdict.
 
-The explicit limitations — real browser-controlled agents, cross-session replay,
-server-side verification and public-code evasion — are listed in
-[SECURITY.md](./SECURITY.md).
+The explicit limitations — desktop agents acting outside the page, replay
+across a page reload, server-side verification and public-code evasion — are
+listed in [SECURITY.md](./SECURITY.md). A signature can only describe events the
+page actually receives: a computer-use agent driving native apps elsewhere is
+invisible until it interacts with the instrumented page.
 
 ---
 
@@ -453,6 +466,7 @@ same dictionaries, including security reasons added by the guardrails.
 | `getLiveness(now?)` / `onLiveness(cb)`                                                                                                            | Liveness status and subscription.                                   |
 | `getIntegrity()`                                                                                                                                  | Runtime integrity report.                                           |
 | `getReplaySignals()` / `getSurpriseCheck()`                                                                                                       | Guardrail observations.                                             |
+| `getAgentSignatures()` / `getAgentRisk()` / `getTopAgentSignature()`                                                                              | Agent-signature matches, their maximum risk and the top match.      |
 | `getCalibration()` / `resetCalibration()` / `recalibrateFromSession(session)`                                                                     | Bounded in-memory calibration.                                      |
 | `enableSignals(list)` / `disableSignals(list)` / `getEnabledSignals()`                                                                            | Runtime signal filtering.                                           |
 | `setDebug(bool)` / `isDebug()`                                                                                                                    | Console debug mode.                                                 |
@@ -464,7 +478,9 @@ same dictionaries, including security reasons added by the guardrails.
 `inferDetailedDevice()`, `evaluateCoherence()`,
 `evaluateCoherenceDetailed()`, `evaluateEnvironment()`, `injectionRisk()`,
 `humanizationRisk()`, `noiseHumanity()`, `formulaRhythm()`, `detectReplay()`,
-`ReplayTracker`, `verifyIntegrity()`, `LivenessMonitor`,
+`ReplayTracker`, `detectAgentSignatures()`, `agentSignatureRisk()`,
+`topAgentSignature()`, `agentSignatureDetectsAI()`, `AGENT_SIGNATURE_CATALOG`,
+`verifyIntegrity()`, `LivenessMonitor`,
 `surpriseCoherenceCheck()`, `privacyAudit()`, `PRIVACY_NOTICE`,
 `calibrationFromSession()` and `applyCalibration()` are exported for advanced
 integrations.
@@ -526,13 +542,14 @@ bundle sizes with all twelve locales and the full guardrail set are:
 
 | Build           |               Size |
 | --------------- | -----------------: |
-| IIFE, minified  |          200.61 KB |
-| ESM, unminified |          351.83 KB |
+| IIFE, minified  |          212.31 KB |
+| ESM, unminified |             373 KB |
 | Declarations    | generated by `tsc` |
 
-The demo shares one 160 ms ticker for all live views, reuses canvas objects,
-and writes cursor transforms directly to the DOM. It compiles to a static site
-with no API calls and no persistent storage.
+The demo is the hero home plus the `/docs` page. It creates a single detector
+instance in `onMount`, reuses canvas objects, and writes cursor transforms
+directly to the DOM. It compiles to a static site with no API calls and no
+persistent storage.
 
 ---
 
@@ -540,23 +557,36 @@ with no API calls and no persistent storage.
 
 ```text
 .
-├── apps/demo/                  SvelteKit demo, docs page and 12-locale UI
+├── apps/demo/                  SvelteKit static demo: hero home + /docs page, 12-locale UI
 ├── examples/script-tag.html    Plain HTML integration example
-├── packages/is-that-an-ai/
-│   ├── src/
-│   │   ├── calibration/        Human baseline and bounded recalibration
-│   │   ├── collectors/         Pointer, click, scroll, keyboard, text, touch, attention
-│   │   ├── core/               Detector, coherence, environment, guardrails
-│   │   ├── features/           Pure numeric measures for every signal
-│   │   ├── frameworks/         React/Svelte/Vue lifecycle adapters
-│   │   ├── i18n/               12 dictionaries and reason translation
-│   │   ├── scoring/            Weights, combination and guardrail evidence
-│   │   └── utils/              Math, ring buffers, privacy helpers
-│   └── tests/                  851 tests, including real-use-case suites
-├── CHECKLIST_STATUS.md         Item-by-item status: 205 of 205 complete
+├── packages/
+│   ├── typescript/             Canonical TypeScript library (npm name: is-that-an-ai, v0.1.0, MIT)
+│   │   ├── src/
+│   │   │   ├── calibration/    Human baseline and bounded recalibration
+│   │   │   ├── collectors/     Pointer, click, scroll, keyboard, text, touch, attention
+│   │   │   ├── core/           Detector, coherence, environment, guardrails
+│   │   │   ├── features/       Pure numeric measures for every signal
+│   │   │   ├── frameworks/     React/Svelte/Vue lifecycle adapters
+│   │   │   ├── i18n/           12 dictionaries and reason translation
+│   │   │   ├── scoring/        Weights, combination and guardrail evidence
+│   │   │   └── utils/          Math, ring buffers, privacy helpers
+│   │   └── tests/              867 tests across 51 files (bun test)
+│   ├── python/  rust/  cpp/  zig/  csharp/  kotlin/  swift/
+│   │                         Language implementations of spec/SPEC.md
+├── spec/                       SPEC.md, vectors.json, include/isthatanai.h, run-all.ps1 (Windows)
 ├── LAB_REPORT.md               Honest detection table and limitations
 ├── SECURITY.md                 Threat model and accepted limits
 └── tools/                      Bundle checks and lab report generator
+```
+
+The canonical TypeScript library is `packages/typescript` (published npm name:
+`is-that-an-ai`). Each other package under `packages/<language>` (Python, Rust,
+C++, Zig, C#, Kotlin and Swift) implements the shared contract in `spec/SPEC.md`
+against `spec/vectors.json` with a tolerance of `1e-9`. On Windows, the native
+conformance suite for all language packages runs with:
+
+```sh
+powershell -ExecutionPolicy Bypass -File spec/run-all.ps1
 ```
 
 ---
@@ -565,11 +595,12 @@ with no API calls and no persistent storage.
 
 ```sh
 bun install
-bun test                  # 851 pass, 0 fail
+bun test                  # 867 pass, 0 fail across 51 files
 bun run typecheck         # library + demo, 0 errors
 bun run lint              # 0 errors
 bun run build             # ESM + IIFE + global IIFE + declarations
 bun tools/check-bundle.ts # verifies globals, exports and size limits
+# Native conformance (Windows): powershell -ExecutionPolicy Bypass -File spec/run-all.ps1
 ```
 
 The eight pinned laboratory scores are unchanged across all optimization and
@@ -606,6 +637,22 @@ integrations.
 **Can advanced measures be enabled without losing calibration?**
 Yes. `advancedMeasures: true` turns them on with a bounded combined share. With
 the option off, the validated score path is bit-for-bit unchanged.
+
+**Can the humanized-agent and replay false negatives be detected?**
+Yes, with `decisiveSyntheticDetection: true` (default `false`). It lets short-cycle
+click/scroll/keyboard patterns, an identical replay already stored in memory or a
+decisive agent signature set the verdict to `ai` even when the calibrated score is
+low; the score itself is not changed. The lab shows both modes in
+[LAB_REPORT.md](./LAB_REPORT.md). Replay after reloading the page still needs a
+server or persistent storage, which this library deliberately does not use.
+
+**Does it detect OpenAI Skydive?**
+On the instrumented page, yes, when its trace matches the computer-use signature:
+real (`isTrusted`) events with warp cursor jumps, 3-6 clicks per second, almost no
+hover, near-zero click duration and few pointer samples per target. Desktop actions
+performed in other native applications are outside the page and therefore outside
+what any in-page library can observe. `getAgentSignatures()` returns the match and
+its signals for inspection instead of a black-box label.
 
 ---
 

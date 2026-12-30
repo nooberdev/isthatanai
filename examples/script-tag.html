@@ -14,8 +14,8 @@
   <p id="estado">midiendo…</p>
   <p>Mueva el puntero o use el mando. La librería no envía datos ni guarda nada.</p>
 
-  <!-- Compilar primero con `bun run build`; el global se llama IsThatAnAI. -->
-  <script src="../packages/is-that-an-ai/dist/index.iife.js"></script>
+  <!-- Compilar primero con `bun run build` (packages/typescript); el global se llama IsThatAnAI. -->
+  <script src="../packages/typescript/dist/index.iife.js"></script>
   <script>
     const detector = new IsThatAnAI.IsThatAnAI({ device: "auto" });
     const estado = document.getElementById("estado");
