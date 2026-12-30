@@ -6,14 +6,13 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111827.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.0-111827.svg)](./packages/typescript/package.json)
-[![Tests](https://img.shields.io/badge/tests-867%20passing-0b7a4b.svg)](./LAB_REPORT.md)
+![Tests](https://img.shields.io/badge/tests-866%20passing-0b7a4b.svg)
 [![Languages](https://img.shields.io/badge/languages-12-111827.svg)](#internationalization)
 
 **Numeric signals only · No network · No storage · SSR-safe · 12 languages · v0.1.0**
 
 [Live demo](https://nooberdev.github.io/isthatanai/) ·
 [Documentation](https://nooberdev.github.io/isthatanai/docs/) ·
-[Lab report](./LAB_REPORT.md) ·
 [Threat model](./SECURITY.md)
 
 </div>
@@ -353,8 +352,7 @@ console.log(result.applied, result.samples, result.adjustments, result.reasons);
 - Nothing is stored and no verdict can be forced to `human`.
 - `resetCalibration()` returns to the validated baseline.
 
-The full lab methodology and its honest false negatives are documented in
-[LAB_REPORT.md](./LAB_REPORT.md).
+The lab profiles in `packages/typescript/tests/lab-profiles.ts` document the methodology, including honest false negatives.
 
 ---
 
@@ -570,13 +568,12 @@ persistent storage.
 │   │   │   ├── i18n/           12 dictionaries and reason translation
 │   │   │   ├── scoring/        Weights, combination and guardrail evidence
 │   │   │   └── utils/          Math, ring buffers, privacy helpers
-│   │   └── tests/              867 tests across 51 files (bun test)
+│   │   └── tests/              866 tests across 51 files (bun test)
 │   ├── python/  rust/  cpp/  zig/  csharp/  kotlin/  swift/
 │   │                         Language implementations of spec/SPEC.md
 ├── spec/                       SPEC.md, vectors.json, include/isthatanai.h, run-all.ps1 (Windows)
-├── LAB_REPORT.md               Honest detection table and limitations
 ├── SECURITY.md                 Threat model and accepted limits
-└── tools/                      Bundle checks and lab report generator
+└── tools/                      Bundle checks
 ```
 
 The canonical TypeScript library is `packages/typescript` (published npm name:
@@ -595,7 +592,7 @@ powershell -ExecutionPolicy Bypass -File spec/run-all.ps1
 
 ```sh
 bun install
-bun test                  # 867 pass, 0 fail across 51 files
+bun test                  # 866 pass, 0 fail across 51 files
 bun run typecheck         # library + demo, 0 errors
 bun run lint              # 0 errors
 bun run build             # ESM + IIFE + global IIFE + declarations
@@ -642,8 +639,7 @@ the option off, the validated score path is bit-for-bit unchanged.
 Yes, with `decisiveSyntheticDetection: true` (default `false`). It lets short-cycle
 click/scroll/keyboard patterns, an identical replay already stored in memory or a
 decisive agent signature set the verdict to `ai` even when the calibrated score is
-low; the score itself is not changed. The lab shows both modes in
-[LAB_REPORT.md](./LAB_REPORT.md). Replay after reloading the page still needs a
+low; the score itself is not changed. The lab tests cover both modes. Replay after reloading the page still needs a
 server or persistent storage, which this library deliberately does not use.
 
 **Does it detect OpenAI Skydive?**

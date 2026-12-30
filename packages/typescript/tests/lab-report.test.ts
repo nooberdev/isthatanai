@@ -192,14 +192,6 @@ describe("Etapa 8 — matriz honesta del laboratorio", () => {
     );
   });
 
-  it("LAB_REPORT.md incluye la tabla del modo decisivo generada", async () => {
-    const url = new URL("../../../LAB_REPORT.md", import.meta.url);
-    const text = await Bun.file(url).text();
-    expect(text).toContain("Modo decisivo (opt-in");
-    expect(text).toContain("Riesgo sintético");
-    expect(text).toContain("0.9792");
-  });
-
   it("los perfiles son reproducibles y no contienen identidades de tecla", () => {
     const first = evaluateAll().map((row) => row.score);
     const second = evaluateAll().map((row) => row.score);

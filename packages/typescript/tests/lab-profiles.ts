@@ -606,7 +606,7 @@ export function bandOf(score: number | null): Band {
 
 /**
  * Evalúa un perfil con un ScoreComputer NUEVO (sin EMA heredado entre perfiles)
- * y devuelve la fila exacta que usan el test y el generador de LAB_REPORT.md.
+ * y devuelve la fila exacta que usa el test de laboratorio.
  */
 export function evaluateProfile(item: LabProfile): LabRow {
   const computer = new ScoreComputer();

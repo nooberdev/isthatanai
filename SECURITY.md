@@ -38,7 +38,7 @@ parchearlo o dejar de ejecutarlo. Por eso se diseña para que engañarla sea
    **en el servidor** de la web que la integra.
 4. El código es público: no hay secretos ni ofuscación. Se priorizan medidas
    estadísticas y coherencia, no reglas fijas fáciles de esquivar.
-5. Los perfiles simulados del laboratorio (`LAB_REPORT.md`) no son agentes reales;
+5. Los perfiles simulados del laboratorio no son agentes reales;
    muestran qué detecta hoy la librería, no cuánto aguanta un adversario real.
    Esto incluye el perfil de Skydive: se construyó con sus cifras públicas, no
    con una captura del producto.

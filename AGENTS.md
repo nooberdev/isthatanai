@@ -16,15 +16,14 @@ is-that-an-ai/
 │   └── swift/                  Language implementation of spec/
 ├── spec/                       SPEC.md, vectors.json, include/isthatanai.h, run-all.ps1 (Windows)
 ├── examples/script-tag.html    Plain HTML integration example
-├── tools/                      Bundle check and lab-report generator
+├── tools/                      Bundle check
 ├── README.md                   Product documentation (English)
-├── LAB_REPORT.md               Honest detection table and limitations
 └── SECURITY.md                 Threat model and accepted limits
 ```
 
 This is a finished product, not a scaffold. Do not reintroduce TODO stubs or
 "in development" language. The only root-level documents are `README.md`,
-`AGENTS.md`, `SECURITY.md` and `LAB_REPORT.md`; do not add new root-level docs.
+`AGENTS.md`, `SECURITY.md`; do not add new root-level docs.
 
 ## Commands (run from root)
 
@@ -36,7 +35,7 @@ This is a finished product, not a scaffold. Do not reintroduce TODO stubs or
   `dist/index.iife.js`, global installer `dist/global.iife.js` and `.d.ts`.
 - `bun run build:all` → library, then the static demo (no pages-index step).
 - `bun run typecheck` → library `tsc --noEmit` then demo `svelte-check`.
-- `bun run test` → `bun test` (867 tests across 51 files).
+- `bun run test` → `bun test` (866 tests across 51 files).
 - `bun run lint` → `biome check .` (0 errors; a few long-standing demo warnings).
 - `bun run check` → typecheck + lint + test.
 - `bun run verify` → `build:all` + check + package/bundle verification.
@@ -57,7 +56,7 @@ This is a finished product, not a scaffold. Do not reintroduce TODO stubs or
 - Spec rule (binding): each `packages/<lang>` implements `spec/SPEC.md` against
   `spec/vectors.json` with tolerance `1e-9`. The JS/TS canonical library is
   `packages/typescript`.
-- Docs rule: only `README.md`, `AGENTS.md`, `SECURITY.md` and `LAB_REPORT.md`
+- Docs rule: only `README.md`, `AGENTS.md` and `SECURITY.md`
   live at the root. Do not add new root-level documentation files.
 - Library `tsconfig.json` includes only `src/**/*.ts`; `tests/` is excluded on
   purpose so `bun:test` types never reach `tsc`. Tests import
