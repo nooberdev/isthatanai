@@ -1,7 +1,7 @@
 {
   "name": "is-that-an-ai",
   "version": "0.1.0",
-  "description": "Detección en navegador de humanos vs agentes de IA.",
+  "description": "Browser-native human-vs-AI-agent detection from interaction signals. Zero dependencies, no network, no storage, no fingerprinting.",
   "license": "MIT",
   "repository": {
     "type": "git",
